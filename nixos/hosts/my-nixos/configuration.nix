@@ -23,6 +23,22 @@
   # and update or remove this entry accordingly.
   nixpkgs.config.permittedInsecurePackages = [ "electron-39.8.10" ];
 
+  # Workaround: vscode 1.144.0 fails to build on nixpkgs 26.05
+  # https://github.com/NixOS/nixpkgs/issues/584492
+  # 1.144 moved its bundled ripgrep; nixpkgs' postPatch still rm's the old
+  # path. Point the rm/ln at the new one. Once nixpkgs is fixed this matches
+  # nothing and can be deleted.
+  nixpkgs.overlays = [
+    (final: prev: {
+      vscode = prev.vscode.overrideAttrs (old: {
+        postPatch = builtins.replaceStrings
+          [ "resources/app/node_modules/@vscode/ripgrep/bin/rg" ]
+          [ "resources/app/node_modules.asar.unpacked/@vscode/ripgrep-universal/bin/linux-x64/rg" ]
+          (old.postPatch or "");
+      });
+    })
+  ];
+
   # Use the stateVersion from your previous install
   system.stateVersion = "25.11";
 
@@ -357,7 +373,7 @@
     gnupg
     fastfetch
 
-    # VsCode
+    # VsCode (built with the ripgrep-path overlay above)
     vscode
 
     # Libreoffice and others
@@ -416,6 +432,14 @@
       "pkehgijcmpdhfbdbbnkijodmdjhbjlgp" # Privacy Badger
       "eimadpbcbfnmbkopoojfekhnkhdbieeh" # Dark Reader (dark mode for websites)
     ];
+
+    # CVE-2026-125350 (exploited XSLT use-after-free, fixed in 157.0.8103.50).
+    # Disabling XSLT closes the only path to the vulnerable code. Safe to keep
+    # after updating: only XSL-styled RSS feeds / XML sitemaps render as raw XML.
+    # Verify at chrome://policy.
+    extraOpts = {
+      XSLTEnabled = false;
+    };
   };
 
   ########################################
