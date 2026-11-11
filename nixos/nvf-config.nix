@@ -7,6 +7,10 @@
 #   - new languages.tsx / languages.docker / languages.toml / languages.json modules
 #   - native modules for hardtime and ccc instead of extraPlugins
 #   - trouble.nvim v3 commands
+# Updated 2026-11 for nvf main (26.12 cycle):
+#   - languages.dart.flutter-tools -> languages.dart.extensions.flutter-tools
+#   - flutter-tools.color removed -> extensions.flutter-tools.setupOpts.lsp.color
+#   - flutter-tools.flutterPackage -> setupOpts.flutter_path (default: pkgs.flutter)
 {
   config,
   pkgs,
@@ -344,10 +348,14 @@ in
           treesitter.enable = true;
           lsp.enable = true;
           dap.enable = true;
-          flutter-tools = {
+          # flutter-tools moved under extensions in nvf main (PR #1862).
+          # setupOpts goes straight to require('flutter-tools').setup(...),
+          # so it uses flutter-tools.nvim's own option names.
+          # flutter_path defaults to getExe pkgs.flutter (was flutterPackage),
+          # and debugger.enabled is set automatically when dap.enable = true.
+          extensions.flutter-tools = {
             enable = true;
-            flutterPackage = pkgs.flutter;
-            color.enable = true;
+            setupOpts.lsp.color.enabled = true;
           };
         };
 
