@@ -58,10 +58,11 @@
 
 
   ########################################
-  # Ensure ~/.local/bin exists
+  # Ensure ~/.local/bin exists and ansible
   ########################################
 
   home.file.".local/bin/.keep".text = "";
+  home.file.".local/state/ansible/.keep".text = "";
 
   ########################################
   # Extra user packages your shell likes
@@ -94,9 +95,23 @@
     yaml-language-server
     docker-language-server
     nil
+
+    # Ansible
+    ansible
+    ansible-lint
   ];
 
-  home.sessionVariables.OPENCODE_DISABLE_LSP_DOWNLOAD = "true";
+  home.sessionVariables = {
+    OPENCODE_DISABLE_LSP_DOWNLOAD = "true";
+
+    # Ansible
+    ANSIBLE_CALLBACK_RESULT_FORMAT = "yaml";     # readable multi-line output
+    ANSIBLE_DISPLAY_SKIPPED_HOSTS = "false";     # hide skipped tasks
+    ANSIBLE_PYTHON_INTERPRETER = "auto_silent";  # no interpreter warnings
+    ANSIBLE_HOME = "${config.home.homeDirectory}/.local/share/ansible";
+    ANSIBLE_LOG_PATH = "${config.home.homeDirectory}/.local/state/ansible/ansible.log";
+  };
+
 
   programs.bat.enable = true;
   programs.btop.enable = true;
