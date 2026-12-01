@@ -3,7 +3,7 @@
 {
 
   imports = [
-    nvf.homeManagerModules.default
+    nvf.homeModules.default
     ./nvf-config.nix
     ./neomutt.nix
     "${mail-private}/mail-account.nix"

@@ -23,22 +23,6 @@
   # and update or remove this entry accordingly.
   nixpkgs.config.permittedInsecurePackages = [ "electron-39.8.10" ];
 
-  # Workaround: vscode 1.144.0 fails to build on nixpkgs 26.05
-  # https://github.com/NixOS/nixpkgs/issues/584492
-  # 1.144 moved its bundled ripgrep; nixpkgs' postPatch still rm's the old
-  # path. Point the rm/ln at the new one. Once nixpkgs is fixed this matches
-  # nothing and can be deleted.
-  nixpkgs.overlays = [
-    (final: prev: {
-      vscode = prev.vscode.overrideAttrs (old: {
-        postPatch = builtins.replaceStrings
-          [ "resources/app/node_modules/@vscode/ripgrep/bin/rg" ]
-          [ "resources/app/node_modules.asar.unpacked/@vscode/ripgrep-universal/bin/linux-x64/rg" ]
-          (old.postPatch or "");
-      });
-    })
-  ];
-
   # Use the stateVersion from your previous install
   system.stateVersion = "25.11";
 
@@ -373,7 +357,7 @@
     gnupg
     fastfetch
 
-    # VsCode (built with the ripgrep-path overlay above)
+    # VsCode
     vscode
 
     # Libreoffice and others
